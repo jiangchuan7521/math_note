@@ -4,6 +4,15 @@
 
 Flutter 单代码库，**Android 优先**，同一套代码可直接构建 iOS 版本。
 
+## 项目文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/PRD.md](docs/PRD.md) | 产品需求：原始需求原文、14 条功能需求、验收清单、版本规划 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 技术设计：架构、数据模型、存储、OCR、分类与相似度、构建、技术债 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 二次开发：环境、常见改造 recipe、调试、发布、协作规范 |
+| [docs/README.md](docs/README.md) | 文档索引与维护约定 |
+
 ---
 
 ## 功能总览
@@ -71,10 +80,10 @@ lib/
 
 ### 自动归类与相似度
 
-- 题型分类：每个题型配置关键词与正则加权规则，取最高分并归一化为置信度（低于阈值只给建议、不自动选中）。
+- 题型分类：每个题型配置关键词与正则加权规则，取最高分并归一化为置信度；当前自动选中 Top 2，用户可取消或补选。
 - 相似度：`0.5 × 题型 Jaccard + 0.4 × 题干文本相似度 + 0.1 × 错因 Jaccard`
 - 题干相似度：去空白与标点后做字符二元组 Jaccard，避免分词依赖。
-- 同标签题：题型 / 错因标签交集降序排列。
+- 同标签题：题型 / 错因标签有交集即命中，按创建时间倒序展示。
 - 全部本地计算，不依赖网络。
 
 ### 数据模型
@@ -88,14 +97,14 @@ lib/
 - 备注列表：文字 / 手写图路径 / 录音路径与时长
 - 创建与更新时间
 
-SQLite 使用单表 `wrong_questions (id, payload JSON, updated_at)`，结构简单、迁移成本低；接口层为 `WrongQuestionRepository`，可平滑替换为远程同步实现。
+SQLite 使用单表 `wrong_questions (id, problem_text, created_at, updated_at, payload)`，完整对象以 JSON 存入 `payload`，结构简单、迁移成本低；接口层为 `WrongQuestionRepository`，可平滑替换为远程同步实现。
 
 ### 本地存储
 
 - 数据库：应用文档目录 `cuotixing.db`
 - 图片：`.../media/images/<uuid>.jpg|png`
 - 录音：`.../media/audio/<uuid>.m4a`
-- 手写：`.../media/notes/<uuid>.png`
+- 手写：`.../media/images/<uuid>.png`（`notes/` 目录预留）
 - 删除错题时同步清理关联媒体文件。
 
 ---
@@ -164,7 +173,7 @@ flutter test        # 分类器 / 状态 / 首页冒烟测试
 
 - **Android 优先、保留 iOS**：Flutter 单代码库；OCR、图片、录音、SQLite 均有跨端实现，iOS 工程已生成，只需在 macOS 上完成签名与 `pod install`。
 - **端上 OCR**：隐私优先、离线可用；中文手写/印刷混排识别率有限，因此始终保留原图与人工校对入口，并把「原始 OCR → 人工修订」作为一等数据。
-- **规则分类器**：可解释、可离线、可增量维护；若后续接入大模型，只需实现新的 `QuestionClassifier` 策略，不改 UI 与存储。
+- **规则分类器**：可解释、可离线、可增量维护；若后续接入大模型，建议先抽出 `QuestionTagger` 接口，再替换实现，UI 与存储无需改动。
 - **返回体验**：每个页面都有显式返回，扫题与手写板用 `PopScope` 拦截未保存状态，避免误退。
 - **Flutter 3.50 的 `material_ui` 迁移**：当前保留 `package:flutter/material.dart` 以兼容现有生态，`analysis_options.yaml` 中集中忽略该弃用提示并注明原因，后续统一迁移。
 
