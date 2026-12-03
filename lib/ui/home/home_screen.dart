@@ -6,6 +6,7 @@ import '../../core/taxonomy.dart';
 import '../../models/wrong_question.dart';
 import '../../state/app_state.dart';
 import '../detail/detail_screen.dart';
+import '../papers/papers_screen.dart';
 import '../scan/scan_screen.dart';
 import '../settings/settings_screen.dart';
 import '../widgets/empty_state.dart';
@@ -114,6 +115,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     : null,
                 icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
+                color: AppColors.inkSoft,
+              ),
+              IconButton(
+                tooltip: '试卷',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PapersScreen()),
+                ),
+                icon: const Icon(Icons.description_outlined, size: 20),
                 color: AppColors.inkSoft,
               ),
               IconButton(

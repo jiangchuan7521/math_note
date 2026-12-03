@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/paper_repository.dart';
 import '../data/wrong_question_repository.dart';
+import '../models/paper.dart';
 import '../models/wrong_question.dart';
 import '../services/classifier.dart';
 import '../services/media_store.dart';
@@ -259,6 +260,24 @@ class AppState extends ChangeNotifier {
 
   /// 自动题型归类，返回推荐标签。
   List<TypeGuess> suggestTypes(String text) => classifier.classify(text);
+
+  // ---------- 试卷与导出 ----------
+
+  PaperRepository? get _papers =>
+      repository is PaperRepository ? repository as PaperRepository : null;
+
+  Future<List<Paper>> loadPapers() async => _papers?.getPapers() ?? const [];
+
+  Future<void> savePaper(Paper paper) async => _papers?.savePaper(paper);
+
+  Future<void> deletePaper(String id) async => _papers?.deletePaper(id);
+
+  /// 导出结构化数据包；仓库不支持时返回 null。
+  Future<Map<String, dynamic>?> exportBundle() async {
+    final repo = repository;
+    if (repo is! ExportRepository) return null;
+    return (repo as ExportRepository).exportBundle();
+  }
 }
 
 /// 错题统计快照，供分析报告与结构化导出使用。

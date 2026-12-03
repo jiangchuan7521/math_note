@@ -15,6 +15,7 @@ import '../widgets/voice_note_player.dart';
 import '../widgets/voice_recorder_sheet.dart';
 import 'edit_screen.dart';
 import 'handwriting_screen.dart';
+import 'solve_sheet.dart';
 
 /// 错题详情：原图、OCR 留档、答案与多解、相似题、备注。
 class DetailScreen extends StatelessWidget {
@@ -137,7 +138,7 @@ class DetailScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _answerCard(question),
           const SizedBox(height: 12),
-          _solutionsCard(question),
+          _solutionsCard(context, question),
           const SizedBox(height: 12),
           _workingCard(context, question),
           const SizedBox(height: 12),
@@ -278,11 +279,16 @@ class DetailScreen extends StatelessWidget {
 
   // ---------- 多解 ----------
 
-  Widget _solutionsCard(WrongQuestion q) {
+  Widget _solutionsCard(BuildContext context, WrongQuestion q) {
     return SectionCard(
       title: '解析与多种做法',
       icon: Icons.lightbulb_outline,
       subtitle: q.solutions.isEmpty ? '还没有整理解法' : '共 ${q.solutions.length} 种思路',
+      trailing: TextButton.icon(
+        onPressed: () => SolveSheet.show(context, q.id),
+        icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+        label: const Text('AI 解答', style: TextStyle(fontSize: 12)),
+      ),
       child: q.solutions.isEmpty
           ? const Text(
               '点右上角编辑，把老师的讲解、同学的巧解都整理进来，\n一题多解能显著提升迁移能力。',

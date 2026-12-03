@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/app_theme.dart';
+import '../../data/paper_repository.dart';
 import '../../models/ai_config.dart';
 import '../../services/ai/ai_providers.dart';
+import '../../services/export_service.dart';
+import '../../state/app_state.dart';
 import '../../state/settings_controller.dart';
+import '../papers/papers_screen.dart';
 import '../widgets/section_card.dart';
 import 'ai_profile_edit_screen.dart';
 
@@ -26,6 +31,8 @@ class SettingsScreen extends StatelessWidget {
                 _buildEngineCard(context, controller),
                 const SizedBox(height: 14),
                 _buildProfilesCard(context, controller),
+                const SizedBox(height: 14),
+                _buildDataCard(context),
                 const SizedBox(height: 14),
                 _buildAboutCard(),
               ],
@@ -124,6 +131,60 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
     );
+  }
+
+  // ---------- 试卷与数据 ----------
+
+  Widget _buildDataCard(BuildContext context) {
+    return SectionCard(
+      title: '试卷与数据',
+      subtitle: '把错题合并组卷，或导出结构化数据做迁移 / 分析。',
+      icon: Icons.folder_open_outlined,
+      child: Column(
+        children: [
+          _DataAction(
+            icon: Icons.description_outlined,
+            title: '试卷管理',
+            subtitle: '查看试卷、导出 PDF',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PapersScreen()),
+            ),
+          ),
+          const Divider(height: 22),
+          _DataAction(
+            icon: Icons.ios_share_rounded,
+            title: '导出结构化数据',
+            subtitle: '生成 JSON，可迁移平台或交给 AI agent 分析',
+            onTap: () => _exportData(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _exportData(BuildContext context) async {
+    final appState = context.read<AppState>();
+    final repository = appState.repository;
+    if (repository is! ExportRepository) {
+      _toast(context, '当前数据源不支持导出');
+      return;
+    }
+    try {
+      final path = await const ExportService()
+          .writeBundle(repository as ExportRepository, appState.media);
+      await Share.shareXFiles(
+        [XFile(path, mimeType: 'application/json')],
+        text: '错题星结构化数据导出',
+      );
+    } catch (e) {
+      if (context.mounted) _toast(context, '导出失败：$e');
+    }
+  }
+
+  void _toast(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   // ---------- 关于 ----------
@@ -308,6 +369,62 @@ class _KeyBadge extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// 数据卡片里的一行可点击操作。
+class _DataAction extends StatelessWidget {
+  const _DataAction({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: AppColors.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.inkFaint,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, size: 18, color: AppColors.inkFaint),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -21,8 +21,11 @@ class MediaStore {
   Directory get audioDir => Directory(p.join(root.path, 'audio'));
   Directory get noteDir => Directory(p.join(root.path, 'notes'));
 
+  /// 试卷 PDF、结构化 JSON 等导出物的落地目录。
+  Directory get exportDir => Directory(p.join(root.path, 'exports'));
+
   Future<void> _ensure() async {
-    for (final dir in [imageDir, audioDir, noteDir]) {
+    for (final dir in [imageDir, audioDir, noteDir, exportDir]) {
       if (!await dir.exists()) {
         await dir.create(recursive: true);
       }
@@ -48,6 +51,13 @@ class MediaStore {
   Future<String> newAudioPath() async {
     await _ensure();
     return p.join(audioDir.path, '${const Uuid().v4()}.m4a');
+  }
+
+  /// 生成一个导出文件的绝对路径（仅拼接文件名，调用方负责写入）。
+  Future<String> newExportPath(String fileName) async {
+    await _ensure();
+    final safe = fileName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    return p.join(exportDir.path, safe);
   }
 
   Future<void> deleteIfExists(String? path) async {
