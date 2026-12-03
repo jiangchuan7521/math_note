@@ -7,6 +7,7 @@ import '../../models/wrong_question.dart';
 import '../../state/app_state.dart';
 import '../detail/detail_screen.dart';
 import '../scan/scan_screen.dart';
+import '../settings/settings_screen.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/question_card.dart';
 import '../widgets/tag_chip.dart';
@@ -113,6 +114,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     : null,
                 icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
+                color: AppColors.inkSoft,
+              ),
+              IconButton(
+                tooltip: '设置',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                ),
+                icon: const Icon(Icons.settings_outlined, size: 20),
                 color: AppColors.inkSoft,
               ),
             ],
