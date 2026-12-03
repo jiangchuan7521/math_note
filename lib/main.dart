@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -28,23 +30,26 @@ Future<void> main() async {
   final docs = await getApplicationDocumentsDirectory();
   final media = await MediaStore.create();
 
+  final dbPath = p.join(docs.path, 'cuotixing.db');
+  await _backupBeforeUpgrade(dbPath);
+
   WrongQuestionRepository repository;
+  String? startupError;
   try {
-    final db = await SqfliteRepository.open(
-      p.join(docs.path, 'cuotixing.db'),
-      seed: DemoData.build(),
-    );
+    final db = await SqfliteRepository.open(dbPath, seed: DemoData.build());
     repository = SqfliteRepository(db);
-  } catch (e) {
-    // 数据库异常时降级到内存，保证 App 可启动、可演示。
-    repository = InMemoryRepository(DemoData.build());
-    debugPrint('SQLite 初始化失败，已降级到内存存储：$e');
+  } catch (e, st) {
+    // 不再静默降级到演示数据：明确提示用户，本次运行使用临时存储。
+    debugPrint('SQLite 初始化失败：$e\n$st');
+    repository = InMemoryRepository();
+    startupError = '本地数据库打开失败，本次运行使用临时存储，新数据不会保存。\n$e';
   }
 
   final state = AppState(
     repository: repository,
     ocr: MlKitOcrService(),
     media: media,
+    startupError: startupError,
   );
   await state.init();
 
@@ -54,4 +59,18 @@ Future<void> main() async {
       child: const CuotiApp(),
     ),
   );
+}
+
+/// 打开数据库前做一次性备份，降低 v1 → v2 升级失败导致的数据丢失风险。
+/// 仅当库文件存在且尚未备份时创建 `<db>.bak-v1`；失败只记录日志，不阻断启动。
+Future<void> _backupBeforeUpgrade(String dbPath) async {
+  try {
+    final db = File(dbPath);
+    if (!await db.exists()) return;
+    final backup = File('$dbPath.bak-v1');
+    if (await backup.exists()) return;
+    await db.copy(backup.path);
+  } catch (e) {
+    debugPrint('备份旧数据库失败（已忽略）：$e');
+  }
 }

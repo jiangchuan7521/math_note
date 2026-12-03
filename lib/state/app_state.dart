@@ -13,12 +13,16 @@ class AppState extends ChangeNotifier {
     required this.ocr,
     required this.media,
     this.classifier = const QuestionClassifier(),
-  });
+    String? startupError,
+  }) : _startupError = startupError;
 
   final WrongQuestionRepository repository;
   final OcrService ocr;
   final MediaStore media;
   final QuestionClassifier classifier;
+
+  /// 启动阶段的致命错误（如数据库打不开），在 [init] 后作为 [error] 呈现给用户。
+  final String? _startupError;
 
   List<WrongQuestion> _questions = const [];
   bool _loading = true;
@@ -113,7 +117,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       _questions = await repository.getAll();
-      _error = null;
+      _error = _startupError;
     } catch (e) {
       _error = '读取本地错题失败：$e';
     }
