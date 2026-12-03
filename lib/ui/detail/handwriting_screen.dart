@@ -46,7 +46,7 @@ class _HandwritingScreenState extends State<HandwritingScreen> {
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         final leave = await _confirmDiscard();
-        if (leave && mounted) {
+        if (leave && context.mounted) {
           Navigator.of(context).pop();
         }
       },

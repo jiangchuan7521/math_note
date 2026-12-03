@@ -13,7 +13,7 @@ class QuestionClassifier {
     final source = text.toLowerCase();
     if (source.trim().isEmpty) return const [];
 
-    final guesses = <TypeGuess>[];
+    final guesses = <_ScoredType>[];
     for (final type in Taxonomy.types) {
       var score = 0.0;
       for (final keyword in type.keywords) {
@@ -25,7 +25,7 @@ class QuestionClassifier {
       }
       // 方程 / 函数类题干里常见的符号特征。
       score += _patternBoost(type.name, source);
-      if (score > 0) guesses.add(TypeGuess(type.name, score));
+      if (score > 0) guesses.add(_ScoredType(type.name, score));
     }
 
     if (guesses.isEmpty) return const [];
@@ -33,8 +33,10 @@ class QuestionClassifier {
     final top = guesses.take(maxTags).toList();
     final total = guesses.fold<double>(0, (s, g) => s + g.score);
     return top
-        .map((g) =>
-            TypeGuess(g.name, (g.score / (total == 0 ? 1 : total)).clamp(0.35, 0.98)))
+        .map((g) => TypeGuess(
+              g.name,
+              (g.score / (total == 0 ? 1 : total)).clamp(0.35, 0.98).toDouble(),
+            ))
         .toList();
   }
 
@@ -134,7 +136,9 @@ class QuestionClassifier {
   String _normalize(String text) => text
       .toLowerCase()
       .replaceAll(RegExp(r'\s+'), '')
-      .replaceAll(RegExp(r'[，。；：？！、,.;:?!()（）【】\[\]“”"\'']'), '');
+      .replaceAll(RegExp(r'[，。；：？！、,.;:?!()（）【】\[\]“”…—]'), '')
+      .replaceAll('"', '')
+      .replaceAll("'", '');
 
   Set<String> _bigrams(String text) {
     if (text.length <= 1) return text.isEmpty ? {} : {text};
@@ -151,6 +155,12 @@ class QuestionClassifier {
     final union = a.union(b).length;
     return union == 0 ? 0 : inter / union;
   }
+}
+
+class _ScoredType {
+  const _ScoredType(this.name, this.score);
+  final String name;
+  final double score;
 }
 
 class TypeGuess {

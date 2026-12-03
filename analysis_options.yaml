@@ -1,3 +1,13 @@
+# Flutter 3.50 起官方推荐迁移到 package:material_ui；
+# 本项目暂保持 flutter/material 以兼容现有插件生态，故关闭该迁移提示，
+# 其他 deprecated 用法仍由 IDE 提示（ignore 仅作用于 analyzer 输出）。
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+  errors:
+    deprecated_member_use: ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:

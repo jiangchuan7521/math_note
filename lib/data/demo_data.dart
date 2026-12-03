@@ -33,7 +33,7 @@ class DemoData {
         errorTags: const ['思路错误', '公式记错'],
         correctAnswer: 'x₁ = 2，x₂ = 3',
         solutions: [
-          Solution(
+          const Solution(
             id: 'demo-q1-s1',
             title: '解法一 · 因式分解（十字相乘）',
             content: 'x² − 5x + 6 = 0\n'
@@ -41,7 +41,7 @@ class DemoData {
                 '所以 (x − 2)(x − 3) = 0\n'
                 'x₁ = 2，x₂ = 3',
           ),
-          Solution(
+          const Solution(
             id: 'demo-q1-s2',
             title: '解法二 · 求根公式',
             content: 'a = 1，b = −5，c = 6\n'
@@ -49,7 +49,7 @@ class DemoData {
                 'x = (5 ± 1) / 2\n'
                 'x₁ = 3，x₂ = 2',
           ),
-          Solution(
+          const Solution(
             id: 'demo-q1-s3',
             title: '解法三 · 配方法',
             content: 'x² − 5x = −6\n'
@@ -93,7 +93,7 @@ class DemoData {
         errorTags: const ['忽略检验', '步骤遗漏'],
         correctAnswer: 'x = 2 是增根，原方程无解',
         solutions: [
-          Solution(
+          const Solution(
             id: 'demo-q2-s1',
             title: '解法一 · 去分母后必须检验',
             content: '两边同乘 (x − 2)（x ≠ 2）：\n'
@@ -103,7 +103,7 @@ class DemoData {
                 '检验：x = 2 使分母为 0，是增根。\n'
                 '∴ 原方程无解。',
           ),
-          Solution(
+          const Solution(
             id: 'demo-q2-s2',
             title: '解法二 · 移项通分',
             content: '移项：1/(x − 2) − (x − 1)/(x − 2) = −3\n'
@@ -144,13 +144,13 @@ class DemoData {
         errorTags: const ['审题不清', '分类讨论遗漏'],
         correctAnswer: '5 或 √7',
         solutions: [
-          Solution(
+          const Solution(
             id: 'demo-q3-s1',
             title: '解法一 · 4 为直角边',
             content: '两条直角边为 3、4：\n'
                 'c = √(3² + 4²) = √25 = 5',
           ),
-          Solution(
+          const Solution(
             id: 'demo-q3-s2',
             title: '解法二 · 4 为斜边',
             content: '4 是斜边、3 是直角边时：\n'

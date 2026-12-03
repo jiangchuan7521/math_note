@@ -729,7 +729,7 @@ class DetailScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     await state.deleteQuestion(q.id);
     if (!context.mounted) return;

@@ -113,7 +113,7 @@ class _ScanScreenState extends State<ScanScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
       children: [
-        _Stepper(current: 0),
+        const _Stepper(current: 0),
         const SizedBox(height: 18),
         _CaptureCard(
           title: '题目原图',
@@ -211,6 +211,7 @@ class _ScanScreenState extends State<ScanScreen> {
         maxWidth: 2200,
       );
       if (file == null) return;
+      if (!mounted) return;
       final state = context.read<AppState>();
       final saved = await state.media.importImage(File(file.path));
       if (!mounted) return;
@@ -314,7 +315,7 @@ class _ScanScreenState extends State<ScanScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
       children: [
-        _Stepper(current: 1),
+        const _Stepper(current: 1),
         const SizedBox(height: 16),
         if (_ocrWarning != null) ...[
           Container(

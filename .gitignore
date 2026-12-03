@@ -25,7 +25,9 @@ ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
 ios/Flutter/ephemeral/
 ios/Runner/GeneratedPluginRegistrant.*
-*.xcworkspace
 
 # OS
 .DS_Store
+
+# 开发用字体（体积大，不入库）
+tool/fonts/
