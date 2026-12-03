@@ -2,7 +2,7 @@ import 'package:cuotixing/data/question_mapper.dart';
 import 'package:cuotixing/models/wrong_question.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-WrongQuestion _sample({bool starred = false}) => WrongQuestion(
+WrongQuestion _sample({int mistakeCount = 0}) => WrongQuestion(
       id: 'q1',
       problemText: '解方程 x² − 5x + 6 = 0',
       problemImage: '/data/user/0/app/media/images/a.jpg',
@@ -33,7 +33,7 @@ WrongQuestion _sample({bool starred = false}) => WrongQuestion(
         ),
       ],
       mastery: Mastery.reviewing,
-      starred: starred,
+      mistakeCount: mistakeCount,
       createdAt: DateTime(2026, 1, 1),
       updatedAt: DateTime(2026, 1, 3),
     );
@@ -46,9 +46,9 @@ void main() {
       expect(decoded.toJson(), equals(original.toJson()));
     });
 
-    test('题目行包含 mistake_count，且 starred 折算为 1', () {
-      final row = QuestionMapper.encode(_sample(starred: true)).question;
-      expect(row['mistake_count'], 1);
+    test('题目行包含 mistake_count', () {
+      final row = QuestionMapper.encode(_sample(mistakeCount: 3)).question;
+      expect(row['mistake_count'], 3);
       final plain = QuestionMapper.encode(_sample()).question;
       expect(plain['mistake_count'], 0);
     });

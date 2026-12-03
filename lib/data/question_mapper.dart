@@ -40,9 +40,9 @@ class QuestionMapper {
 
   // ---------- 写：WrongQuestion → StructuredQuestion ----------
 
-  /// [mistakeCount] 未指定时按 `starred` 推断（阶段 2 由模型字段直接提供）。
+  /// [mistakeCount] 未指定时取模型自带的错误次数。
   static StructuredQuestion encode(WrongQuestion q, {int? mistakeCount}) {
-    final count = mistakeCount ?? (q.starred ? 1 : 0);
+    final count = mistakeCount ?? q.mistakeCount;
     return StructuredQuestion(
       question: {
         'id': q.id,
@@ -199,8 +199,7 @@ class QuestionMapper {
           ),
       ],
       mastery: Mastery.fromName(questionRow['mastery'] as String?),
-      // 阶段 2 起 starred 改为派生属性，此处保留字段赋值即可。
-      starred: mistakeCount > 0,
+      mistakeCount: mistakeCount,
       createdAt: _date(questionRow['created_at']),
       updatedAt: _date(questionRow['updated_at']),
     );

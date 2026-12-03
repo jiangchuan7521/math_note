@@ -7,7 +7,7 @@ WrongQuestion _question(
   String id, {
   List<String> types = const [],
   List<String> errors = const [],
-  bool starred = false,
+  int mistakeCount = 0,
   String? image,
 }) =>
     WrongQuestion(
@@ -16,7 +16,7 @@ WrongQuestion _question(
       problemImage: image,
       typeTags: types,
       errorTags: errors,
-      starred: starred,
+      mistakeCount: mistakeCount,
       createdAt: DateTime(2026, 1, 1),
       updatedAt: DateTime(2026, 1, 1),
     );
@@ -25,7 +25,7 @@ void main() {
   group('InMemoryRepository · TagStatsRepository', () {
     test('tagCounts 分别聚合题型与错因', () async {
       final repo = InMemoryRepository([
-        _question('1', types: ['分式'], errors: ['忽略检验'], starred: true),
+        _question('1', types: ['分式'], errors: ['忽略检验'], mistakeCount: 1),
         _question('2', types: ['分式', '方程与不等式'], errors: ['忽略检验']),
       ]);
       expect(await repo.tagCounts('type'), {'分式': 2, '方程与不等式': 1});
@@ -60,7 +60,7 @@ void main() {
   group('InMemoryRepository · ExportRepository', () {
     test('exportBundle 含 schema 与统计信息', () async {
       final repo = InMemoryRepository([
-        _question('1', types: ['分式'], errors: ['忽略检验'], starred: true),
+        _question('1', types: ['分式'], errors: ['忽略检验'], mistakeCount: 1),
         _question('2', types: ['分式'], errors: ['计算失误']),
       ]);
       await repo.savePaper(

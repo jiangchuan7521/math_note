@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/paper_repository.dart';
 import '../data/wrong_question_repository.dart';
 import '../models/wrong_question.dart';
 import '../services/classifier.dart';
@@ -82,11 +83,27 @@ class AppState extends ChangeNotifier {
     return list;
   }
 
-  /// 按题型统计真实数量（用于筛选芯片角标）。
-  Map<String, int> get typeCounts => _counts((q) => q.typeTags);
-  Map<String, int> get errorCounts => _counts((q) => q.errorTags);
+  /// 按题型统计数量；优先使用仓库的 SQL 聚合（标签次数 = SUM(weight)）。
+  Map<String, int> get typeCounts => _typeCounts;
+  Map<String, int> get errorCounts => _errorCounts;
 
-  Map<String, int> _counts(List<String> Function(WrongQuestion) selector) {
+  Map<String, int> _typeCounts = const {};
+  Map<String, int> _errorCounts = const {};
+
+  /// 标签次数：优先走 [TagStatsRepository] 的聚合查询，否则回退内存 fold。
+  Future<void> _refreshCounts() async {
+    final repo = repository;
+    if (repo is TagStatsRepository) {
+      final statsRepo = repo as TagStatsRepository;
+      _typeCounts = await statsRepo.tagCounts('type');
+      _errorCounts = await statsRepo.tagCounts('error');
+      return;
+    }
+    _typeCounts = _foldCounts((q) => q.typeTags);
+    _errorCounts = _foldCounts((q) => q.errorTags);
+  }
+
+  Map<String, int> _foldCounts(List<String> Function(WrongQuestion) selector) {
     final map = <String, int>{};
     for (final q in _questions) {
       for (final tag in selector(q)) {
@@ -121,6 +138,7 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       _error = '读取本地错题失败：$e';
     }
+    await _refreshCounts();
     _loading = false;
     notifyListeners();
   }
@@ -160,6 +178,7 @@ class AppState extends ChangeNotifier {
   Future<void> addQuestion(WrongQuestion question) async {
     await repository.add(question);
     _questions = [question, ..._questions];
+    await _refreshCounts();
     notifyListeners();
   }
 
@@ -169,6 +188,7 @@ class AppState extends ChangeNotifier {
     _questions = [
       for (final q in _questions) q.id == updated.id ? updated : q,
     ];
+    await _refreshCounts();
     notifyListeners();
   }
 
@@ -185,14 +205,49 @@ class AppState extends ChangeNotifier {
         }
       }
     }
+    await _refreshCounts();
     notifyListeners();
   }
 
   Future<void> setMastery(WrongQuestion question, Mastery mastery) =>
       updateQuestion(question.copyWith(mastery: mastery));
 
-  Future<void> toggleStar(WrongQuestion question) =>
-      updateQuestion(question.copyWith(starred: !question.starred));
+  /// 又错一次：错误次数 +1（同时即收藏）。
+  Future<void> star(WrongQuestion question) =>
+      updateQuestion(question.copyWith(mistakeCount: question.mistakeCount + 1));
+
+  /// 撤销一次：错误次数 -1（不为负）。
+  Future<void> unstar(WrongQuestion question) => updateQuestion(
+        question.copyWith(
+          mistakeCount:
+              question.mistakeCount > 0 ? question.mistakeCount - 1 : 0,
+        ),
+      );
+
+  /// 兼容旧调用；语义统一为「又错一次，+1」。
+  Future<void> toggleStar(WrongQuestion question) => star(question);
+
+  /// 汇总统计，供分析报告使用。
+  Future<QuestionStats> buildStats() async {
+    final mastery = <Mastery, int>{
+      for (final m in Mastery.values) m: 0,
+    };
+    var totalMistakes = 0;
+    var starred = 0;
+    for (final q in _questions) {
+      mastery[q.mastery] = (mastery[q.mastery] ?? 0) + 1;
+      totalMistakes += q.mistakeCount;
+      if (q.starred) starred++;
+    }
+    return QuestionStats(
+      totalQuestions: _questions.length,
+      totalMistakes: totalMistakes,
+      starredQuestions: starred,
+      masteryCounts: mastery,
+      typeCounts: Map.unmodifiable(_typeCounts),
+      errorCounts: Map.unmodifiable(_errorCounts),
+    );
+  }
 
   // ---------- 关联 ----------
 
@@ -204,4 +259,39 @@ class AppState extends ChangeNotifier {
 
   /// 自动题型归类，返回推荐标签。
   List<TypeGuess> suggestTypes(String text) => classifier.classify(text);
+}
+
+/// 错题统计快照，供分析报告与结构化导出使用。
+class QuestionStats {
+  const QuestionStats({
+    required this.totalQuestions,
+    required this.totalMistakes,
+    required this.starredQuestions,
+    required this.masteryCounts,
+    required this.typeCounts,
+    required this.errorCounts,
+  });
+
+  final int totalQuestions;
+
+  /// 所有错题的「错误次数」之和。
+  final int totalMistakes;
+
+  /// 至少错过一次的题目数。
+  final int starredQuestions;
+
+  final Map<Mastery, int> masteryCounts;
+  final Map<String, int> typeCounts;
+  final Map<String, int> errorCounts;
+
+  Map<String, dynamic> toJson() => {
+        'totalQuestions': totalQuestions,
+        'totalMistakes': totalMistakes,
+        'starredQuestions': starredQuestions,
+        'mastery': {
+          for (final e in masteryCounts.entries) e.key.name: e.value,
+        },
+        'typeCounts': typeCounts,
+        'errorCounts': errorCounts,
+      };
 }

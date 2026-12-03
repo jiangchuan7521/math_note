@@ -153,7 +153,7 @@ class WrongQuestion {
     this.solutions = const [],
     this.notes = const [],
     this.mastery = Mastery.unmastered,
-    this.starred = false,
+    this.mistakeCount = 0,
   });
 
   final String id;
@@ -186,7 +186,13 @@ class WrongQuestion {
   final List<Solution> solutions;
   final List<QuestionNote> notes;
   final Mastery mastery;
-  final bool starred;
+
+  /// 错误次数 = 收藏次数（每点一次「又错一次」累加）。
+  final int mistakeCount;
+
+  /// 是否已收藏（派生属性：错误次数大于 0）。
+  bool get starred => mistakeCount > 0;
+
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -203,7 +209,7 @@ class WrongQuestion {
     List<Solution>? solutions,
     List<QuestionNote>? notes,
     Mastery? mastery,
-    bool? starred,
+    int? mistakeCount,
     DateTime? updatedAt,
   }) =>
       WrongQuestion(
@@ -220,7 +226,7 @@ class WrongQuestion {
         solutions: solutions ?? this.solutions,
         notes: notes ?? this.notes,
         mastery: mastery ?? this.mastery,
-        starred: starred ?? this.starred,
+        mistakeCount: mistakeCount ?? this.mistakeCount,
         createdAt: createdAt,
         updatedAt: updatedAt ?? DateTime.now(),
       );
@@ -239,6 +245,7 @@ class WrongQuestion {
         'solutions': solutions.map((e) => e.toJson()).toList(),
         'notes': notes.map((e) => e.toJson()).toList(),
         'mastery': mastery.name,
+        'mistakeCount': mistakeCount,
         'starred': starred,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
@@ -271,7 +278,8 @@ class WrongQuestion {
             .map(QuestionNote.fromJson)
             .toList(),
         mastery: Mastery.fromName(json['mastery'] as String?),
-        starred: json['starred'] as bool? ?? false,
+        mistakeCount: (json['mistakeCount'] as int?) ??
+            ((json['starred'] as bool? ?? false) ? 1 : 0),
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
             DateTime.now(),
         updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??

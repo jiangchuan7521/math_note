@@ -62,12 +62,22 @@ class DetailScreen extends StatelessWidget {
         ),
         title: const Text('错题详情'),
         actions: [
-          IconButton(
-            tooltip: question.starred ? '取消收藏' : '收藏',
-            onPressed: () => state.toggleStar(question),
+          TextButton.icon(
+            onPressed: () => state.star(question),
             icon: Icon(
               question.starred ? Icons.star_rounded : Icons.star_border_rounded,
+              size: 18,
               color: question.starred ? AppColors.amber : AppColors.inkSoft,
+            ),
+            label: Text(
+              question.mistakeCount > 0
+                  ? '又错一次 ×${question.mistakeCount}'
+                  : '又错一次',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: question.starred ? AppColors.amber : AppColors.inkSoft,
+              ),
             ),
           ),
           IconButton(
@@ -81,9 +91,25 @@ class DetailScreen extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             onSelected: (value) {
+              if (value == 'unstar') state.unstar(question);
               if (value == 'delete') _deleteQuestion(context, state, question);
             },
             itemBuilder: (_) => [
+              if (question.mistakeCount > 0)
+                const PopupMenuItem(
+                  value: 'unstar',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.undo_rounded,
+                        size: 18,
+                        color: AppColors.inkSoft,
+                      ),
+                      SizedBox(width: 8),
+                      Text('撤销一次（-1）'),
+                    ],
+                  ),
+                ),
               const PopupMenuItem(
                 value: 'delete',
                 child: Row(

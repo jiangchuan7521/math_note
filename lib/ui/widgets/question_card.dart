@@ -100,6 +100,15 @@ class QuestionCard extends StatelessWidget {
                             color: AppColors.amber,
                           ),
                           const SizedBox(width: 2),
+                          Text(
+                            '×${question.mistakeCount}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.amber,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
                         ],
                         const Spacer(),
                         Text(

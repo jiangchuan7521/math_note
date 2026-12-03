@@ -95,8 +95,13 @@ void main() {
       expect(state.findById('a')!.mastery, Mastery.mastered);
       expect((await state.repository.getById('a'))!.mastery, Mastery.mastered);
 
-      await state.toggleStar(state.findById('a')!);
+      await state.star(state.findById('a')!);
+      await state.star(state.findById('a')!);
+      expect(state.findById('a')!.mistakeCount, 2);
       expect(state.findById('a')!.starred, isTrue);
+
+      await state.unstar(state.findById('a')!);
+      expect(state.findById('a')!.mistakeCount, 1);
 
       await state.deleteQuestion('a');
       expect(state.questions, isEmpty);

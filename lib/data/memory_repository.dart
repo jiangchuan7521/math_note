@@ -98,7 +98,7 @@ class InMemoryRepository
     var totalMistakes = 0;
     for (final q in questions) {
       mastery[q.mastery.name] = (mastery[q.mastery.name] ?? 0) + 1;
-      totalMistakes += q.starred ? 1 : 0;
+      totalMistakes += q.mistakeCount;
     }
 
     return {
@@ -122,7 +122,7 @@ class InMemoryRepository
         for (final q in questions)
           {
             ...q.toJson(),
-            'mistakeCount': q.starred ? 1 : 0,
+            'mistakeCount': q.mistakeCount,
             'problemImage': _relativeMediaPath(q.problemImage),
             'workingImage': _relativeMediaPath(q.workingImage),
             'notes': [

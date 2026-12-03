@@ -68,7 +68,7 @@ class DemoData {
           ),
         ],
         mastery: Mastery.reviewing,
-        starred: true,
+        mistakeCount: 1,
         createdAt: createdAt,
         updatedAt: createdAt,
       );
@@ -167,7 +167,6 @@ class DemoData {
           ),
         ],
         mastery: Mastery.mastered,
-        starred: false,
         createdAt: createdAt,
         updatedAt: createdAt,
       );
