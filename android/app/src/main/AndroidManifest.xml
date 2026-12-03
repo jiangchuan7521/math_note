@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- 语音备注 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <!-- 端上 OCR / 数据库，无网络权限需求 -->
+    <!-- 调用第三方大模型 API（OCR 识别 / 题目解答 / AI 出题）；不开启云端能力时不发请求 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="错题星"

@@ -21,13 +21,29 @@ dependencies:
   record: ^6.1.1
   audioplayers: ^6.4.0
   intl: ^0.20.2
+  # AI 调用（OpenAI 兼容）
+  http: ^1.2.2
+  # 试卷 PDF 生成
+  pdf: ^3.11.1
+  # 把 PDF / JSON 交给系统分享或保存到“下载”
+  share_plus: ^10.1.2
+  # API Key 安全存储（Android Keystore / iOS Keychain）
+  flutter_secure_storage: ^9.2.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
 
+# pdf 3.12.0 把 archive 约束在 <4.1.0，而 image 4.11.0 需要 archive >=4.1（用到 decodeLazy）。
+# pdf 仅在 web 分支使用 archive（ZLibEncoder），Android/iOS 走 dart:io 的 zlib，
+# 且 archive 4.7 仍提供 ZLibEncoder，因此上抬版本以解除冲突。
+dependency_overrides:
+  archive: ^4.7.1
+
 flutter:
   uses-material-design: true
   assets:
     - assets/demo/
+    # 试卷 PDF 内嵌中文字体（Noto Sans SC，SIL OFL 1.1）
+    - assets/fonts/
